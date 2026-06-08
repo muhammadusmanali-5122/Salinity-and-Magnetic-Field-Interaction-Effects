@@ -1,0 +1,144 @@
+# clear R environment
+rm(list = ls(all= TRUE))
+graphics.off()
+shell("cls")
+
+
+#Bar Plot
+
+
+library(tidyverse)
+library(readxl)
+library(ggplot2)
+
+library(readxl)
+Corr3 <- read_excel("Corr3.xlsx")
+View(Corr3)
+
+# ---- Read Excel file ----
+df <- read_excel("Corr3.xlsx")
+df <- as.data.frame(df)
+
+# ---- Set Treatments as factor (optional, control color order) ----
+df$Treatments <- factor(df$Treatments, 
+                        levels = c("Salinity_0%", "Salinity_50%", "Salinity_100%", "Salinity_150%"))
+
+# ---- Example: Plot only TChl ----
+df_TChl <- df %>% select(Treatments, TChl)
+
+ggplot(df_TChl, aes(x = Treatments, y = TChl, fill = Treatments)) +
+  geom_bar(stat = "identity", color = "black", position = "dodge") +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal(base_size = 14) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    title = "TChl Under Salinity Treatments",
+    x = "Treatments",
+    y = "TChl",
+    fill = "Treatment"
+  )
+
+
+# Box Plot
+
+
+library(tidyverse)
+library(readxl)
+library(ggplot2)
+
+# ---- Read data ----
+df <- read_excel("Corr3.xlsx")
+df <- as.data.frame(df)
+
+# ---- Convert to long format for ggplot ----
+df_long <- df %>%
+  pivot_longer(
+    cols = -Treatments,
+    names_to = "Parameter",
+    values_to = "Value"
+  )
+
+# ---- Example: Scatter / Boxplot for TChl ----
+df_TChl <- df_long %>% filter(Parameter == "TChl")
+
+ggplot(df_TChl, aes(x = Treatments, y = Value, color = Treatments)) +
+  geom_jitter(size = 3, width = 0.2) +           # Scatter points with slight horizontal jitter
+  geom_boxplot(alpha = 0.2, width = 0.4, outlier.shape = NA) +  # Optional: show boxplot behind points
+  scale_color_brewer(palette = "Set1") +
+  theme_minimal(base_size = 16) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    title = "TChl Under Different Salinity Treatments",
+    x = "Treatment",
+    y = "TChl",
+    color = "Treatment"
+  )
+
+
+
+
+
+
+
+
+
+
+
+
+#Scatter plot
+
+
+
+# Load libraries
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+# Example: reading your data
+# Corr3 <- read.csv("Corr3.csv", header = TRUE)
+
+# Replace treatment names with T1-T4
+Corr3 <- Corr3 %>%
+  mutate(Treatments = case_when(
+    Treatments == "Salinity_0%" ~ "T1",
+    Treatments == "Salinity_50%" ~ "T2",
+    Treatments == "Salinity_100%" ~ "T3",
+    Treatments == "Salinity_150%" ~ "T4",
+    TRUE ~ Treatments
+  ))
+
+# Convert to long format
+Corr3_long <- Corr3 %>%
+  pivot_longer(
+    cols = -Treatments, 
+    names_to = "Parameter",
+    values_to = "Value"
+  )
+
+# Scatterplot per parameter with facet_wrap
+ggplot(Corr3_long, aes(x = Treatments, y = Value, color = Treatments)) +
+  geom_point(size = 3) +
+  facet_wrap(~Parameter, scales = "free_y", strip.position = "bottom") +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    strip.placement = "outside"
+  ) +
+  labs(
+    title = "Attributes under Different Treatments",
+    x = "Treatment",
+    y = "Value"
+  ) +
+  scale_color_manual(values = c("T1" = "deepskyblue", 
+                                "T2" = "orange", 
+                                "T3" = "green", 
+                                "T4" = "purple"))
+
+
+
+
+
+
+
+
